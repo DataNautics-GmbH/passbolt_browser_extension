@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Passbolt Autofill settings</title>
+  <title>Passbolt, Extension settings</title>
   <script src="options.js" defer></script>
   <style>
     :root {
@@ -49,6 +49,108 @@
     .switch input:focus-visible + .slider { box-shadow: 0 0 0 .2rem var(--focus); }
     .note { margin-top: 1.2rem; padding-top: 1.2rem; border-top: 1px solid var(--border); color: var(--muted); font-size: .82rem; line-height: 1.5; }
     .status { margin-top: 1rem; min-height: 1.2em; color: var(--accent-on); font-size: .9rem; font-weight: 500; }
+    .status.error { color: var(--accent); }
+    .card + .card { margin-top: 1.6rem; }
+    .field-label { display: block; font-weight: 600; font-size: .85rem; margin: 1.1rem 0 .35rem; }
+    .actions-scope { display: flex; flex-wrap: wrap; gap: .25rem .9rem; margin: .15rem 0 .1rem; }
+    .actions-scope label { display: inline-flex; align-items: center; gap: .35rem; font-size: .9rem; font-weight: 400; }
+    input[type="text"], textarea {
+      width: 100%; font-family: inherit; font-size: .9rem; padding: .55rem .65rem;
+      border: 1px solid var(--border); border-radius: 6px; background: #fff; color: var(--text);
+    }
+    textarea { resize: vertical; font-family: ui-monospace, "SFMono-Regular", Menlo, monospace; font-size: .8rem; line-height: 1.4; }
+    .btn {
+      margin-top: 1rem; appearance: none; border: 0; border-radius: 6px; padding: .55rem 1.1rem;
+      font-size: .9rem; font-weight: 600; color: #fff; background: var(--accent); cursor: pointer;
+    }
+    .btn:focus-visible { box-shadow: 0 0 0 .2rem var(--focus); }
+    .btn.secondary {
+      background: transparent; color: var(--accent); border: 1px solid var(--border);
+      margin-top: 0; padding: .35rem .85rem; font-size: .82rem; font-weight: 600; line-height: 1.2;
+      cursor: pointer; transition: background .12s ease, border-color .12s ease;
+    }
+    .btn.secondary:hover { background: #fdeaea; border-color: var(--accent); }
+    .btn.secondary:focus-visible { box-shadow: 0 0 0 .2rem var(--focus); outline: none; }
+    .table { width: 100%; border-collapse: collapse; margin-top: 1.2rem; font-size: .82rem; }
+    .table th, .table td { text-align: left; padding: .5rem .55rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    .table th { color: var(--text); font-weight: 600; }
+    .mono { font-family: ui-monospace, Menlo, monospace; font-size: .78rem; word-break: break-all; }
+    .tag { display: inline-block; padding: .12rem .55rem; border-radius: 999px; font-size: .72rem; font-weight: 600; line-height: 1.5; }
+    .tag.active { background: #e7f6ec; color: var(--accent-on); }
+    .tag.revoked { background: #f3f3f3; color: var(--muted); }
+    .empty { color: var(--muted); font-size: .85rem; margin-top: 1rem; }
+    .subhead { font-weight: 600; font-size: .95rem; margin: 1.8rem 0 .2rem; }
+    /* Automation Log header: title on the left, controls (auto-refresh, refresh, whole-log
+       download / delete) on the right of the same line. */
+    .log-head { display: flex; align-items: center; justify-content: space-between; gap: .8rem 1rem; flex-wrap: wrap; margin: 1.8rem 0 .2rem; }
+    .log-head .subhead { margin: 0; }
+    .log-controls { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+    .auto-refresh { display: inline-flex; align-items: center; gap: .4rem; font-size: .82rem; color: var(--text); white-space: nowrap; cursor: pointer; }
+    .auto-refresh input { width: 1rem; height: 1rem; cursor: pointer; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.2rem; align-items: center; }
+    /* Active / past grouping */
+    .session-section + .session-section { margin-top: 1.6rem; }
+    .session-section-head { font-weight: 600; font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; color: var(--text); margin: 1.4rem 0 .2rem; }
+    /* One collapsible block per automation session. Extra top margin visually separates
+       each session from the one above; active is expanded, past collapsed (set in JS). */
+    /* position:relative so the per-session action buttons can be absolutely placed on the
+       head line WITHOUT living inside <summary> (interactive elements in <summary> are not
+       reliably keyboard/AT accessible). */
+    /* Card wrapper (a div, NOT the <details>). position:relative anchors the per-session
+       action buttons, which are a SIBLING of <details>, both so interactive controls stay
+       out of <summary> (a11y) AND so they are not hidden when the <details> is collapsed
+       (a collapsed <details> renders only its <summary>; any sibling INSIDE it disappears). */
+    .session { position: relative; border: 1px solid var(--border); border-radius: 8px; background: #fff; margin-top: 1.2rem; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+    .session-disclosure { border: 0; }
+    .session-head {
+      display: flex; align-items: center; gap: .6rem 1rem; padding: .7rem 4.4rem .7rem .9rem;
+      background: #fafafa; color: var(--text); font-size: .82rem; cursor: pointer;
+      list-style: none; user-select: none;
+    }
+    .session-head::-webkit-details-marker { display: none; }
+    /* Own disclosure caret (the default marker is hidden so it plays well with flex). */
+    .session-head::before {
+      content: ""; flex: 0 0 auto; width: 0; height: 0; margin-right: .1rem;
+      border-left: 5px solid var(--muted); border-top: 4px solid transparent; border-bottom: 4px solid transparent;
+      transition: transform .12s ease;
+    }
+    .session-disclosure[open] > .session-head::before { transform: rotate(90deg); }
+    .session-disclosure[open] > .session-head { border-bottom: 1px solid var(--border); }
+    .session-head-main { display: flex; flex-direction: column; gap: .15rem; min-width: 0; flex: 1 1 auto; }
+    .session-head-title { font-weight: 600; color: var(--text); display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; }
+    /* Same colour as the table body text, no gray text on the gray head. */
+    .session-head-meta { font-size: .76rem; color: var(--text); }
+    /* Sibling of <summary>, not a child, overlaid on the head's right edge. Sits above the
+       summary (z-index) so a click hits the button, not the disclosure toggle. */
+    .session-actions { position: absolute; top: .5rem; right: .9rem; z-index: 1; display: flex; align-items: center; gap: .3rem; }
+    .session-body { padding: 0 .9rem .5rem; }
+    .session-body .table { margin-top: .5rem; }
+    /* Column-header info affordance: hover for a tooltip explaining the column. */
+    .info-icon { display: inline-flex; vertical-align: middle; color: var(--muted); cursor: help; margin-left: .25rem; }
+    .info-icon svg { width: 13px; height: 13px; display: block; }
+    .info-icon:focus-visible { outline: none; box-shadow: 0 0 0 .15rem var(--focus); border-radius: 50%; }
+    /* Enrolled-key tiles */
+    .key-list { display: flex; flex-direction: column; gap: .8rem; margin-top: 1.2rem; }
+    .key-tile { border: 1px solid var(--border); border-radius: 8px; padding: .9rem 1rem; background: #fff; }
+    .key-tile.revoked { background: #fafafa; }
+    .key-tile-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: .6rem; }
+    .key-tile-label { font-weight: 600; font-size: .95rem; word-break: break-word; min-width: 0; }
+    .key-tile-actions { flex: 0 0 auto; display: flex; align-items: center; gap: .4rem; }
+    .key-fields { display: grid; grid-template-columns: 1fr 2fr; gap: .4rem .85rem; font-size: .82rem; align-items: baseline; margin: 0; }
+    .key-fields dt { color: var(--muted); }
+    .key-fields dd { margin: 0; color: var(--text); min-width: 0; word-break: break-all; }
+    .key-fields dd.copyable { display: flex; align-items: center; gap: .4rem; }
+    .icon-btn {
+      appearance: none; border: 0; background: transparent; padding: .2rem; cursor: pointer;
+      color: var(--text); line-height: 0; border-radius: 4px; display: inline-flex; align-items: center;
+      transition: background .12s ease, color .12s ease;
+    }
+    .icon-btn:hover { background: #f0f0f0; }
+    .icon-btn:focus-visible { box-shadow: 0 0 0 .2rem var(--focus); outline: none; }
+    .icon-btn svg { width: 15px; height: 15px; display: block; }
+    .icon-btn.copied { color: var(--accent-on); }
+    .icon-btn.delete { color: var(--muted); }
+    .icon-btn.delete:hover { color: var(--accent); background: #fdeaea; }
   </style>
 </head>
 <body>
@@ -72,10 +174,60 @@
       </div>
       <p class="note" id="autofill-note">
         The form is filled, not submitted, and only when the loaded page's origin matches the saved
-        URL. This setting is stored locally in this browser only; it is never sent to your passbolt
+        URL. This setting is stored locally in this browser only, it is never sent to your passbolt
         server.
       </p>
       <p class="status" id="status" role="status" aria-live="polite"></p>
+    </div>
+
+    <div class="card" id="automation-card">
+      <div class="setting-text">
+        <p class="setting-title">Automation</p>
+        <p class="setting-desc">
+          Enroll the ECDSA P-256 public key that an automation client uses to sign automation
+          requests. Each request is verified against an enrolled, non-revoked key, and only fills a
+          credential whose saved URL matches the page. Revoke a key at any time to disable that
+          installation. Enrolling and revoking require passbolt to be unlocked.
+        </p>
+      </div>
+
+      <label class="field-label" for="automationKeyLabel">Label</label>
+      <input type="text" id="automationKeyLabel" autocomplete="off" maxlength="120" placeholder="e.g. automation server (prod)">
+
+      <label class="field-label" for="automationPublicKey">Public key (SPKI, PEM or base64)</label>
+      <textarea id="automationPublicKey" rows="5" spellcheck="false" placeholder="Paste the public key the automation client exports (-----BEGIN PUBLIC KEY----- …, or the raw base64)"></textarea>
+      <p class="setting-desc">The private key never leaves the automation client; the extension stores only the public half.</p>
+
+      <p class="field-label" id="automationActionsLabel">Allowed actions</p>
+      <div class="actions-scope" role="group" aria-labelledby="automationActionsLabel">
+        <label><input type="checkbox" class="automation-action" value="extension_status" checked> Status (discovery)</label>
+        <label><input type="checkbox" class="automation-action" value="autofill_by_uuid" checked> Autofill by UUID</label>
+      </div>
+      <p class="setting-desc">Least privilege: limit this key to only the actions it needs. Unchecking Autofill by UUID leaves a status-only key that cannot fill a credential.</p>
+
+      <button type="button" class="btn" id="automationEnrollBtn">Enroll key</button>
+      <p class="status" id="automation-status" role="status" aria-live="polite"></p>
+
+      <div class="key-list" id="automationKeysList" hidden></div>
+      <p class="empty" id="automationKeysEmpty">No automation keys enrolled.</p>
+
+      <div class="log-head">
+        <p class="subhead">Automation Log</p>
+        <div class="log-controls">
+          <label class="auto-refresh" title="Refresh the log automatically while this page is open and in the foreground.">
+            <input type="checkbox" id="automationAuditAuto"> Auto-refresh
+          </label>
+          <button type="button" class="btn secondary" id="automationAuditRefresh">Refresh</button>
+          <button type="button" class="btn secondary" id="automationAuditDownload">Download all logs</button>
+          <button type="button" class="btn secondary" id="automationAuditClear">Delete all logs</button>
+        </div>
+      </div>
+      <div id="automationAuditSessions"></div>
+      <p class="empty" id="automationAuditEmpty">No automation activity recorded.</p>
+      <div class="toolbar" id="automationAuditBulk" hidden>
+        <button type="button" class="btn secondary" id="automationAuditDownloadBottom">Download all logs</button>
+        <button type="button" class="btn secondary" id="automationAuditClearBottom">Delete all logs</button>
+      </div>
     </div>
   </main>
 </body>
