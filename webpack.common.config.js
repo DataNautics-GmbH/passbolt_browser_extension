@@ -66,6 +66,15 @@ const buildSharedExtraPlugins = () => [
         context: resolveSrc('./src/all/webAccessibleResources'),
         to: resolveSrc('./build/all/webAccessibleResources'),
       },
+      // Extension options page (device-local autofill preference + automation key
+      // enrollment). options.js is a standalone script (self-contained browser/chrome shim, no
+      // imports), so it is copied verbatim, like the legacy grunt `copy:options_page`, to a
+      // non-web-accessible path reachable via `options_ui` but not exposed by webAccessibleResources.
+      {
+        from: '{options.html,options.js}',
+        context: resolveSrc('./src/all/options'),
+        to: resolveSrc('./build/all/options'),
+      },
       // Styleguide assets
       { from: 'group_default.png', context: styleguidePath('src/img/avatar'), to: warBuildPath('img/avatar') },
       { from: 'check_tick.svg', context: styleguidePath('src/img/controls'), to: warBuildPath('img/controls') },
@@ -108,7 +117,7 @@ const buildSharedExtraPlugins = () => [
 ];
 
 const buildCommonConfigs = () => [
-  // Content scripts — main app entries. Hosts the i18next extraction + locales
+  // Content scripts, main app entries. Hosts the i18next extraction + locales
   // copy plugins so they execute exactly once per build.
   buildConfig({
     entry: {
@@ -122,7 +131,7 @@ const buildCommonConfigs = () => [
     outputPath: './build/all/contentScripts/js/dist',
     extraPlugins: buildSharedExtraPlugins(),
   }),
-  // Content scripts — browser integration.
+  // Content scripts, browser integration.
   buildConfig({
     entry: {
       'browser-integration': resolveSrc('./src/all/contentScripts/js/app/BrowserIntegration.js'),
@@ -130,7 +139,7 @@ const buildCommonConfigs = () => [
     chunkLoadingGlobal: 'contentScriptBrowserIntegrationChunkLoadingGlobal',
     outputPath: './build/all/contentScripts/js/dist/browser-integration',
   }),
-  // Content scripts — public website sign-in.
+  // Content scripts, public website sign-in.
   buildConfig({
     entry: {
       'public-website-sign-in': resolveSrc('./src/all/contentScripts/js/app/PublicWebsiteSignIn.js'),
@@ -138,7 +147,7 @@ const buildCommonConfigs = () => [
     chunkLoadingGlobal: 'contentScriptBrowserIntegrationChunkLoadingGlobal',
     outputPath: './build/all/contentScripts/js/dist/public-website-sign-in',
   }),
-  // Web-accessible resources — main app entries.
+  // Web-accessible resources, main app entries.
   buildConfig({
     entry: {
       'account-recovery': resolveSrc('./src/all/webAccessibleResources/js/app/AccountRecovery.js'),
@@ -153,7 +162,7 @@ const buildCommonConfigs = () => [
     withReact: true,
     withSvg: true,
   }),
-  // Web-accessible resources — download.
+  // Web-accessible resources, download.
   buildConfig({
     entry: {
       'app': resolveSrc('./src/all/webAccessibleResources/js/app/Download.js'),
@@ -161,7 +170,7 @@ const buildCommonConfigs = () => [
     chunkLoadingGlobal: 'dataDownloadChunkLoadingGlobal',
     outputPath: './build/all/webAccessibleResources/js/dist/download',
   }),
-  // Web-accessible resources — in-form call-to-action.
+  // Web-accessible resources, in-form call-to-action.
   buildConfig({
     entry: {
       'app': resolveSrc('./src/all/webAccessibleResources/js/app/InFormCallToAction.js'),
@@ -171,7 +180,7 @@ const buildCommonConfigs = () => [
     withReact: true,
     withSvg: true,
   }),
-  // Web-accessible resources — in-form menu.
+  // Web-accessible resources, in-form menu.
   buildConfig({
     entry: {
       'app': resolveSrc('./src/all/webAccessibleResources/js/app/InFormMenu.js'),

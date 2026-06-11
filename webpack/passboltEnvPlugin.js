@@ -23,6 +23,13 @@ const DEBUG_DEFAULTS = {
   PASSBOLT_DEBUG: "true",
   PASSBOLT_LOG_LEVEL: "4",
   PASSBOLT_LOG_CONSOLE: "true",
+  // Automation edition override, for local development only. Defaulted to the safe (empty)
+  // value so a release build inlines it as a constant and webpack tree-shakes the guarded
+  // dev-only path out of the bundle entirely (structurally absent, not merely runtime-gated).
+  // A developer who needs to exercise the Pro path against a community server sets the env
+  // var explicitly:
+  //   PASSBOLT_AUTOMATION_FORCE_EDITION = "pro"|"community" forces the edition probe
+  PASSBOLT_AUTOMATION_FORCE_EDITION: "",
 };
 
 module.exports = function buildPassboltEnvPlugin() {

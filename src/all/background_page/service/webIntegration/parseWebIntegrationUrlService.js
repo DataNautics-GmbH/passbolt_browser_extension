@@ -21,8 +21,12 @@ class ParseWebIntegrationUrlService {
   static get regex() {
     const user = User.getInstance();
     const escapedDomain = user.settings.getDomain().replace(/\W/g, "\\$&");
-    // Regex to check this is not our domain or chrome and about page
-    return new RegExp(`^(?!(${escapedDomain}|chrome:|about:|https:\\/\\/(www\\.passbolt|mail\\.google)\\.com)).*$`);
+    // Regex to check this is not our domain or a chrome:, chrome-extension: or about: page.
+    // chrome-extension: is excluded so web-integration does not try to attach to the extension's
+    // own pages (e.g. the options page), which throws a noisy "cannot access contents of url" error.
+    return new RegExp(
+      `^(?!(${escapedDomain}|chrome:|chrome-extension:|about:|https:\\/\\/(www\\.passbolt|mail\\.google)\\.com)).*$`,
+    );
   }
 
   /**
