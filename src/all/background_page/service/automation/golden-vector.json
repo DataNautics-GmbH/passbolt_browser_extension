@@ -1,0 +1,49 @@
+{
+  "alg": "ECDSA_P256_SHA256_P1363",
+  "description": "Golden interop vector for the automation signed-message protocol. Sign canonical_hex's bytes with the pkcs8 key via SHA256withECDSAinP1363Format (JDK) or Web Crypto ECDSA P-256; the extension verifier (crypto.subtle.verify) must accept it. canonical_hex = hex of literal UTF-8 bytes; each newline separator is a single 0x0A byte (not 0x5c 0x6e). The pkcs8/spki keypair below is a THROWAWAY test vector, it is never used at runtime (the extension verifies caller-enrolled public keys only).",
+  "keypair": {
+    "spki_pem": "-----BEGIN PUBLIC KEY-----\nMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEzGXuqykpV0Ubg1svsjnBfhlkAD+9\n0kg5E9Y3Lwn0TqmWU9XmAKFWnP6zn6wbw6aknF+UiJnZr1cK6VlLjrGoAw==\n-----END PUBLIC KEY-----\n",
+    "pkcs8_pem": "-----BEGIN PRIVATE KEY-----\nMIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQg6V1L/VEntSJG79mk\nz/ctfsdsN0/tcVWPoQU7/IWMRp2hRANCAATMZe6rKSlXRRuDWy+yOcF+GWQAP73S\nSDkT1jcvCfROqZZT1eYAoVac/rOfrBvDpqScX5SImdmvVwrpWUuOsagD\n-----END PRIVATE KEY-----\n",
+    "spki_b64": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEzGXuqykpV0Ubg1svsjnBfhlkAD+90kg5E9Y3Lwn0TqmWU9XmAKFWnP6zn6wbw6aknF+UiJnZr1cK6VlLjrGoAw=="
+  },
+  "samples": {
+    "autofill_by_uuid": {
+      "action": "autofill_by_uuid",
+      "resource_id": "a1b2c3d4-e5f6-4a7b-8c9d-0123456789ab",
+      "nonce": "11111111-2222-4333-8444-555555555555",
+      "timestamp": 1730000000000,
+      "canonical_string": "passbolt-automation\nv1\nautofill_by_uuid\na1b2c3d4-e5f6-4a7b-8c9d-0123456789ab\n11111111-2222-4333-8444-555555555555\n1730000000000",
+      "canonical_hex": "70617373626f6c742d6175746f6d6174696f6e0a76310a6175746f66696c6c5f62795f757569640a61316232633364342d653566362d346137622d386339642d3031323334353637383961620a31313131313131312d323232322d343333332d383434342d3535353535353535353535350a31373330303030303030303030",
+      "signature_b64url": "ucCehAKxqDnYhhaZmOBuXIp16R3o6jfq56I680ExCmpL_rjQybP_WbRUr2Yo_mDcA2MTAvbM36hKRSmz2NEG7w",
+      "envelope_json": {
+        "channel": "passbolt-automation",
+        "v": 1,
+        "action": "autofill_by_uuid",
+        "resource_id": "a1b2c3d4-e5f6-4a7b-8c9d-0123456789ab",
+        "key_id": "<assigned-by-extension-at-enrollment>",
+        "nonce": "11111111-2222-4333-8444-555555555555",
+        "timestamp": 1730000000000,
+        "signature": "ucCehAKxqDnYhhaZmOBuXIp16R3o6jfq56I680ExCmpL_rjQybP_WbRUr2Yo_mDcA2MTAvbM36hKRSmz2NEG7w"
+      }
+    },
+    "extension_status": {
+      "action": "extension_status",
+      "resource_id": "",
+      "nonce": "66666666-7777-4888-8999-aaaaaaaaaaaa",
+      "timestamp": 1730000000000,
+      "canonical_string": "passbolt-automation\nv1\nextension_status\n\n66666666-7777-4888-8999-aaaaaaaaaaaa\n1730000000000",
+      "canonical_hex": "70617373626f6c742d6175746f6d6174696f6e0a76310a657874656e73696f6e5f7374617475730a0a36363636363636362d373737372d343838382d383939392d6161616161616161616161610a31373330303030303030303030",
+      "signature_b64url": "iQATdcI9rUrgyVwClg-Fh7THvs6vIZ068jlfobtmkBM137qlPwWEbDyqytOaygpqrWMqteyh7dctUukac7SMQQ",
+      "envelope_json": {
+        "channel": "passbolt-automation",
+        "v": 1,
+        "action": "extension_status",
+        "resource_id": "",
+        "key_id": "<assigned-by-extension-at-enrollment>",
+        "nonce": "66666666-7777-4888-8999-aaaaaaaaaaaa",
+        "timestamp": 1730000000000,
+        "signature": "iQATdcI9rUrgyVwClg-Fh7THvs6vIZ068jlfobtmkBM137qlPwWEbDyqytOaygpqrWMqteyh7dctUukac7SMQQ"
+      }
+    }
+  }
+}

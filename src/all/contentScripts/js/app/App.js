@@ -17,8 +17,17 @@ import MessageService from "../service/messageService";
 import MessageEventHandler from "../message/messageEventHandler";
 import ConnectPortController from "../controller/connectPortController";
 import { createRoot } from "react-dom/client";
+import { initAutomationRelay } from "./AutomationRelay";
 
 async function main() {
+  // automation relay, register the window-message listener FIRST, before the port handshake,
+  // so a cold service worker can answer the automation client's very first post instead of
+  // missing it during port.connect(). The relay forwards via native chrome.runtime messaging
+  // and does not depend on this Port, so it is safe to arm early. Inert unless an automation
+  // key is enrolled (top frame only). Needed on the Passbolt trusted domain (app pages),
+  // where web-integration is not attached, so extension_status has a listener at its home
+  // origin.
+  initAutomationRelay();
   // Port connection
   const port = new Port(self.portname);
   // Emit a success if the port is still connected

@@ -16,8 +16,14 @@ import Port from "../../../webAccessibleResources/js/lib/port";
 import MessageService from "../service/messageService";
 import ConnectPortController from "../controller/connectPortController";
 import MessageEventHandler from "../message/messageEventHandler";
+import { initAutomationRelay } from "./AutomationRelay";
 
 async function main() {
+  // automation relay, register the window-message listener FIRST, before the port handshake, so a
+  // cold service worker can answer the automation client's first post instead of missing it
+  // during port.connect(). The relay forwards via native chrome.runtime messaging and does not
+  // depend on this Port. Inert unless an automation key is enrolled (top frame only).
+  initAutomationRelay();
   // Make the port object as a global variable to use it directly (TODO the port could be use in props)
   self.port = new Port(self.portname);
   // Emit a success if the port is still connected

@@ -21,7 +21,25 @@ import OnStartUpService from "../all/background_page/service/extension/onStartUp
 import ToolbarService from "../all/background_page/service/toolbar/toolbarService";
 // Registers the keyboard-shortcut command listener (e.g. passbolt-lock) on import.
 import "../all/background_page/service/toolbar/keyboardShortcutsService";
+// Automation API transports:
+//   - relayListener:     the shipping transport. Content-script window
+//                        relay to chrome.runtime.onMessage; per-request ECDSA P-256
+//                        signature; inert until a key is enrolled and edition is Pro.
+//   - externalListener:  durable, upstream-targeted (chrome.runtime.onMessageExternal).
+//                        Inert until externally_connectable.matches is populated.
+//   - keyEnrollmentListener: options-page-only key registry control surface.
+import "./serviceWorker/automation/relayListener";
+import "./serviceWorker/automation/externalListener";
+import "./serviceWorker/automation/keyEnrollmentListener";
 import HandleOffscreenResponseService from "./serviceWorker/service/offscreen/handleOffscreenResponseService";
+
+/**
+ * Restrict session storage to trusted contexts (extension pages + service worker) so a
+ * content script can never read the passphrase or the automation nonce cache held in
+ * chrome.storage.session. This is already the Chrome default; re-asserted here as
+ * defence in depth. Best-effort (older browsers / Firefox may lack setAccessLevel).
+ */
+chrome.storage?.session?.setAccessLevel?.({ accessLevel: "TRUSTED_CONTEXTS" })?.catch(() => {});
 
 /**
  * Load all system requirement
